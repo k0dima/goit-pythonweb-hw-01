@@ -1,27 +1,30 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+import logging
 
 type BookTitle = str
+
+logging.basicConfig(level=logging.INFO)
 
 
 @dataclass
 class Book:
     title: BookTitle
     author: str
-    year: str
+    year: int
 
 
 class LibraryInterface(ABC):
     @abstractmethod
-    def add_book(self, book: Book):
+    def add_book(self, book: Book) -> None:
         pass
 
     @abstractmethod
-    def remove_book(self, title: BookTitle):
+    def remove_book(self, title: BookTitle) -> None:
         pass
 
     @abstractmethod
-    def show_books(self):
+    def show_books(self) -> None:
         pass
 
 
@@ -29,32 +32,34 @@ class Library(LibraryInterface):
     def __init__(self):
         self.books: list[Book] = []
 
-    def add_book(self, book):
+    def add_book(self, book: Book) -> None:
         self.books.append(book)
 
-    def remove_book(self, title):
+    def remove_book(self, title: BookTitle) -> None:
         for book in self.books:
             if book.title == title:
                 self.books.remove(book)
                 break
 
-    def show_books(self):
+    def show_books(self) -> None:
         for book in self.books:
-            print(f"Title: {book.title}, Author: {book.author}, Year: {book.year}")
+            logging.info(
+                f"Title: {book.title}, Author: {book.author}, Year: {book.year}"
+            )
 
 
 class LibraryManager:
-    def __init__(self, library: Library):
+    def __init__(self, library: LibraryInterface):
         self.library = library
 
-    def add_book(self, title, author, year):
+    def add_book(self, title: BookTitle, author: str, year: int) -> None:
         book = Book(title, author, year)
         self.library.add_book(book)
 
-    def remove_book(self, title):
+    def remove_book(self, title: str) -> None:
         self.library.remove_book(title)
 
-    def show_books(self):
+    def show_books(self) -> None:
         self.library.show_books()
 
 
@@ -69,7 +74,7 @@ def main():
             case "add":
                 title = input("Enter book title: ").strip()
                 author = input("Enter book author: ").strip()
-                year = input("Enter book year: ").strip()
+                year = int(input("Enter book year: ").strip())
                 manager.add_book(title, author, year)
             case "remove":
                 title = input("Enter book title to remove: ").strip()
@@ -79,7 +84,7 @@ def main():
             case "exit":
                 break
             case _:
-                print("Invalid command. Please try again.")
+                logging.info("Invalid command. Please try again.")
 
 
 if __name__ == "__main__":
